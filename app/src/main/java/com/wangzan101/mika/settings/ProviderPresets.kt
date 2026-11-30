@@ -100,6 +100,10 @@ object ProviderPresets {
         ProviderPreset("Jobby Free", ProviderConfig.Kind.OpenAiCompat, "https://text.pollinations.ai/openai",
             Capabilities(toolCalls = false, vision = false, contextTokens = 32_000, reasoning = false),
             familyTokens = listOf("gpt-oss"), freeTier = "No key needed", keyless = true, defaultModel = "gpt-oss-20b"),
+        // Jobby 自己的云端工人:两台本地模型跑在云沙箱里(jobby-agent 干活、jobby-cyber 渗透),
+        // 按 tools/jobby-sandbox 建好后把这里的地址改成沙箱的预览地址(网关 /v1),Key 填网关令牌
+        ProviderPreset("Jobby Sandbox", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:8080/v1", caps(context = 8_192),
+            selfHosted = true, defaultModel = "jobby-agent"),
         // 自己机器上跑的:地址是本机的默认端口,跑在电脑上时改成电脑的局域网地址;不要 Key
         ProviderPreset("Ollama", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:11434/v1", caps(), selfHosted = true),
         ProviderPreset("LM Studio", ProviderConfig.Kind.OpenAiCompat, "http://127.0.0.1:1234/v1", caps(), selfHosted = true),

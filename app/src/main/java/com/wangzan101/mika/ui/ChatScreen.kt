@@ -121,6 +121,7 @@ import com.wangzan101.mika.cap.web.KeptPage
 import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.confirm.ConfirmationCopy
 import com.wangzan101.mika.settings.Prerequisites
+import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.RecommendedTask
 import com.wangzan101.mika.settings.RecommendedTaskStore
 import com.wangzan101.mika.takeover.Takeover
@@ -404,6 +405,7 @@ fun ChatScreen(
             hasHistory = ui.exchanges.isNotEmpty(),
             onSend = { vm.send(input, check) },
             onTeach = if (ui.composer == ComposerMode.Idle) ({ onOpenTeach(input.trim()) }) else null,
+            modelBar = { ModelSwitch(ProviderStore.get(context)) },
             onStop = vm::cancel,
             followUpMode = ui.followUpMode,
             queued = ui.queued,
@@ -1292,6 +1294,8 @@ internal fun Composer(
     onStartQueued: () -> Unit = {},
     /** 显示中的任务状态,选择器据此说「下一步生效」还是「继续后生效」。 */
     followUpStatus: ExchangeStatus? = null,
+    /** 输入栏上方的模型开关(见 [ModelSwitch]);没有可换的模型时为 null。 */
+    modelBar: (@Composable () -> Unit)? = null,
     /** 沙箱就绪、没有任务在跑时才有「＋」;点开是这块面板。 */
     attachPanel: (@Composable () -> Unit)? = null,
     /** 「＋」面板里的「教 Mika」。点了先收起面板。 */
@@ -1398,6 +1402,7 @@ internal fun Composer(
             .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
     ) {
         Column(Modifier.fillMaxWidth()) {
+            modelBar?.let { bar -> Box(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp)) { bar() } }
             if (busy || (mode == ComposerMode.Answer && attachments.isNotEmpty())) {
                 FollowUpModeBar(followUpMode, onFollowUpMode, followUpStatus)
             }

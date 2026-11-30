@@ -34,6 +34,8 @@
     <string name="date_year_month_day">%3$s %4$d, %1$d</string>
     <string name="ok_got_it">Got it</string>
     <string name="cancel">Cancel</string>
+    <string name="model_switch_pick">Choose model</string>
+    <string name="model_switch_cyber">Cyber security worker</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
     <string name="model_reasoning_value">Thinking effort: %1$s</string>
     <string name="model_reasoning_note">Higher effort can help with difficult tasks, but may take longer and use more tokens. Default lets the provider decide.</string>
