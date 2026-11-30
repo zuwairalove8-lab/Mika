@@ -1,0 +1,27 @@
+name: Jobby UI patch
+
+# One-shot helper: applies tools/jobby-sandbox/patch_chat_ui.py to the files that
+# were too large to hand over through the contents API, then commits the result.
+# Dispatch it once, then delete this workflow and the script.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 tools/jobby-sandbox/patch_chat_ui.py
+      - name: Commit
+        run: |
+          git config user.name "jobby-bot"
+          git config user.email "jobby-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "feat(chat): switch the main model from the composer; Jobby Sandbox preset"
+          git push
