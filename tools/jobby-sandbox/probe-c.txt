@@ -1,0 +1,3 @@
+JOBBY_TOKEN="${JOBBY_TOKEN:?set JOBBY_TOKEN to a long random string}"
+printf '%s' "$JOBBY_TOKEN" > "$ROOT/token"
+chmod 600 "$ROOT/token"
