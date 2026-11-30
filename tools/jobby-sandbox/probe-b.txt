@@ -1,0 +1,3 @@
+sqlmap nuclei ffuf nmap SecLists
+apt-get install -y nmap
+pip3 install sqlmap
