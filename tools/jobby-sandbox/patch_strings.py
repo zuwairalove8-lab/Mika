@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Add the composer model-switch strings to every locale.
+"""Add the composer model-switch strings to every locale, and drop the
+throwaway probe files used while writing the sandbox scripts.
 
 StringResourcesTest requires every entry in values/strings.xml to exist in each
 localised file, so the two new labels cannot be English-only. Idempotent.
@@ -41,6 +42,10 @@ def main() -> None:
         )
         path.write_text(text.replace(ANCHOR, block + ANCHOR, 1), encoding="utf-8")
         print(f"patched {folder}")
+
+    for probe in sorted((ROOT / "tools/jobby-sandbox").glob("probe-*")):
+        probe.unlink()
+        print(f"removed {probe.name}")
 
 
 if __name__ == "__main__":
