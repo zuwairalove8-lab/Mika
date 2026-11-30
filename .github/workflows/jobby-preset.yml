@@ -1,0 +1,25 @@
+name: Jobby preset patch
+
+# One-shot: fixes the Jobby Sandbox preset address and its allowance route.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        run: python3 tools/jobby-sandbox/fix_preset.py
+      - name: Commit
+        run: |
+          git config user.name "jobby-bot"
+          git config user.email "jobby-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "fix(settings): aim the Jobby Sandbox preset at the real gateway"
+          git push
