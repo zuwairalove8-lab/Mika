@@ -50,6 +50,7 @@ internal data class AllowanceRoute(
                 "Groq" -> AllowanceRoute(dashboard = "https://console.groq.com/settings/billing")
                 // 不用账号、没有控制台:看这家自己的用量说明
                 "Jobby Free" -> AllowanceRoute(dashboard = "https://pollinations.ai/")
+                "Jobby Sandbox" -> AllowanceRoute(dashboard = "https://app.daytona.io/dashboard")
                 else -> AllowanceRoute()
             }
         }
