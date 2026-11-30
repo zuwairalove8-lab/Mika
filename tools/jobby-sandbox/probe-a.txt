@@ -1,4 +1,0 @@
-{{- if .Messages }}
-<|im_start|>system
-{"type": "function", "function": {{ .Function }}}
-{{- end }}<|im_end|>
