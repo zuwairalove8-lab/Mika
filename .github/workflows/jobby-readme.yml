@@ -1,0 +1,25 @@
+name: Jobby README patch
+
+# One-shot: adds the Jobby Sandbox preset to the generated provider lists.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        run: python3 tools/jobby-sandbox/fix_readme.py
+      - name: Commit
+        run: |
+          git config user.name "jobby-bot"
+          git config user.email "jobby-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: list the Jobby Sandbox preset"
+          git push
