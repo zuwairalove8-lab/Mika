@@ -50,11 +50,14 @@ if ! curl -fsS -m 5 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
   done
 fi
 
-for step in bootstrap-models bootstrap-tools bootstrap-gateway; do
-  log "step: $step"
-  ROOT="$ROOT" JOBBY_TOKEN="$JOBBY_TOKEN" OLLAMA_HOST="$OLLAMA_HOST" \
-    bash "$HERE/$step.sh"
-done
+log "step: models"
+ROOT="$ROOT" OLLAMA_HOST="$OLLAMA_HOST" bash "$HERE/bootstrap-models.sh"
+
+log "step: pentest tools"
+ROOT="$ROOT" python3 "$HERE/bootstrap_tools.py"
+
+log "step: gateway"
+ROOT="$ROOT" JOBBY_TOKEN="$JOBBY_TOKEN" python3 "$HERE/bootstrap_gateway.py"
 
 log "done. models:"
 ollama list
