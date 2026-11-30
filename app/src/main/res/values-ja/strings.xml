@@ -33,6 +33,8 @@
     <string name="date_year_month_day">%1$d年%2$d月%4$d日</string>
     <string name="ok_got_it">OK</string>
     <string name="cancel">キャンセル</string>
+    <string name="model_switch_pick">モデルを選択</string>
+    <string name="model_switch_cyber">セキュリティモデル</string>
     <string name="model_reasoning_title">思考の深さ · %1$s</string>
     <string name="model_reasoning_value">思考の深さ: %1$s</string>
     <string name="model_reasoning_note">深くすると難しいタスクに強くなりますが、時間とトークンが多くかかることがあります。「デフォルト」はプロバイダーにお任せします。</string>

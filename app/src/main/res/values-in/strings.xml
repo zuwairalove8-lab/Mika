@@ -33,6 +33,8 @@
     <string name="date_year_month_day">%4$d %3$s %1$d</string>
     <string name="ok_got_it">Mengerti</string>
     <string name="cancel">Batal</string>
+    <string name="model_switch_pick">Pilih model</string>
+    <string name="model_switch_cyber">Model keamanan siber</string>
     <string name="model_reasoning_title">Tingkat berpikir · %1$s</string>
     <string name="model_reasoning_value">Tingkat berpikir: %1$s</string>
     <string name="model_reasoning_note">Tingkat yang lebih tinggi bisa membantu pada tugas sulit, tetapi mungkin lebih lama dan memakai lebih banyak token. Default berarti penyedia yang menentukan.</string>

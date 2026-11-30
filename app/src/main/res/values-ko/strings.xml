@@ -33,6 +33,8 @@
     <string name="date_year_month_day">%1$d년 %2$d월 %4$d일</string>
     <string name="ok_got_it">확인</string>
     <string name="cancel">취소</string>
+    <string name="model_switch_pick">모델 선택</string>
+    <string name="model_switch_cyber">보안 모델</string>
     <string name="model_reasoning_title">추론 강도 · %1$s</string>
     <string name="model_reasoning_value">추론 강도: %1$s</string>
     <string name="model_reasoning_note">강도를 높이면 어려운 작업에 도움이 되지만 시간이 더 걸리고 토큰도 더 쓸 수 있어요. 기본값은 제공업체가 정해요.</string>

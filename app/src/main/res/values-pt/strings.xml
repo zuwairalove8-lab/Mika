@@ -33,6 +33,8 @@
     <string name="date_year_month_day">%4$d de %3$s de %1$d</string>
     <string name="ok_got_it">Entendi</string>
     <string name="cancel">Cancelar</string>
+    <string name="model_switch_pick">Escolher modelo</string>
+    <string name="model_switch_cyber">Modelo de segurança</string>
     <string name="model_reasoning_title">Nível de raciocínio · %1$s</string>
     <string name="model_reasoning_value">Nível de raciocínio: %1$s</string>
     <string name="model_reasoning_note">Um nível mais alto pode ajudar em tarefas difíceis, mas pode demorar mais e gastar mais tokens. “Padrão” deixa o provedor decidir.</string>
