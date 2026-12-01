@@ -250,6 +250,8 @@ def repair_tool_calls(payload: dict) -> dict:
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "JobbySandbox/1.0"
+    # SSE frames are tiny; don't let Nagle hold a token back while the model thinks.
+    disable_nagle_algorithm = True
 
     # ---------- plumbing ----------
     def log_message(self, fmt, *args):  # keep the log quiet and token-free
@@ -344,7 +346,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 while True:
-                    chunk = upstream.read(4096)
+                    # read1 returns whatever has already arrived. Plain read(n) waits
+                    # for n bytes (or EOF), which holds a whole short reply back until
+                    # generation finishes — the app then looks like it never streams.
+                    chunk = upstream.read1(65536)
                     if not chunk:
                         break
                     self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
