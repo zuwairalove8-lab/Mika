@@ -3,7 +3,9 @@ package com.wangzan101.mika.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.Checkbox
@@ -16,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +26,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.mcp.McpCategory
+import com.wangzan101.mika.mcp.McpConnector
+import com.wangzan101.mika.mcp.McpMarketplace
 import com.wangzan101.mika.settings.McpServerConfig
 import com.wangzan101.mika.settings.McpServerStore
 import com.wangzan101.mika.ui.components.GroupCard
@@ -32,6 +38,8 @@ import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.RowChevron
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.theme.MikaIcons
@@ -50,9 +58,19 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<McpServerConfig?>(null) }
     var adding by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
+    var browsing by remember { mutableStateOf(false) }
+    var template by remember { mutableStateOf<McpServerConfig?>(null) }
     val scope = rememberCoroutineScope()
 
-    PageScaffold(stringResource(R.string.mcp_servers_title), onBack) {
+    if (browsing) {
+        McpMarketplacePage(
+            onBack = { browsing = false },
+            onInstall = { connector ->
+                browsing = false
+                template = McpMarketplace.configFor(connector)
+            },
+        )
+    } else PageScaffold(stringResource(R.string.mcp_servers_title), onBack) {
         if (servers.isEmpty()) {
             GroupCard {
                 ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_empty), stringResource(R.string.mcp_servers_empty_sub), first = true)
@@ -92,6 +110,13 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
                 enabled = !refreshing && servers.isNotEmpty(),
             )
         }
+        MikaButton(
+            "Browse MCP marketplace",
+            { browsing = true },
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            ButtonKind.Tonal,
+            ButtonSize.Small,
+        )
         GroupLabel(stringResource(R.string.mcp_servers_help))
         Text(
             stringResource(R.string.mcp_servers_help_text),
@@ -99,12 +124,13 @@ fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
         )
     }
 
-    if (adding || editing != null) {
+    if (adding || editing != null || template != null) {
         McpServerDialog(
             store = store,
             initial = editing,
-            onDismiss = { adding = false; editing = null },
-            onChanged = { adding = false; editing = null },
+            template = if (adding || editing != null) null else template,
+            onDismiss = { adding = false; editing = null; template = null },
+            onChanged = { adding = false; editing = null; template = null },
         )
     }
 }
@@ -115,16 +141,19 @@ private fun McpServerDialog(
     initial: McpServerConfig?,
     onDismiss: () -> Unit,
     onChanged: () -> Unit,
+    template: McpServerConfig? = null,
 ) {
-    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-    var url by remember { mutableStateOf(initial?.url.orEmpty()) }
+    // template 只用来把市场里的连接器填进表单,没有 id,所以保存走 add 而不是 update。
+    val seed = initial ?: template
+    var name by remember { mutableStateOf(seed?.name.orEmpty()) }
+    var url by remember { mutableStateOf(seed?.url.orEmpty()) }
     var token by remember { mutableStateOf("") }
-    var allowLocal by remember { mutableStateOf(initial?.allowLocalHttp == true) }
-    var trustAnnotations by remember { mutableStateOf(initial?.trust == "trust-annotations") }
-    var oauth by remember { mutableStateOf(initial?.auth == "oauth") }
-    var transport by remember { mutableStateOf(initial?.transport ?: "streamable-http") }
-    var command by remember { mutableStateOf(initial?.command.orEmpty()) }
-    var allowlist by remember { mutableStateOf(initial?.allowedTools?.joinToString(", ").orEmpty()) }
+    var allowLocal by remember { mutableStateOf(seed?.allowLocalHttp == true) }
+    var trustAnnotations by remember { mutableStateOf(seed?.trust == "trust-annotations") }
+    var oauth by remember { mutableStateOf(seed?.auth == "oauth") }
+    var transport by remember { mutableStateOf(seed?.transport ?: "streamable-http") }
+    var command by remember { mutableStateOf(seed?.command.orEmpty()) }
+    var allowlist by remember { mutableStateOf(seed?.allowedTools?.joinToString(", ").orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
     var testing by remember { mutableStateOf(false) }
     var signingIn by remember { mutableStateOf(false) }
@@ -257,6 +286,50 @@ private fun McpServerDialog(
             }) { Text(stringResource(R.string.mcp_servers_save_test)) }
         },
     )
+}
+
+/**
+ * 连接器市场:列出厂商托管的远程 MCP server,点一条就把表单填好。
+ * 不直接建连接——token、OAuth 登录和测试还是走同一套表单,免得绕过校验。
+ */
+@Composable
+private fun McpMarketplacePage(onBack: () -> Unit, onInstall: (McpConnector) -> Unit) {
+    val categories = McpCategory.entries
+    var category by rememberSaveable { mutableStateOf(McpCategory.Career.name) }
+    val selected = categories.firstOrNull { it.name == category } ?: categories.first()
+    val listed = remember(selected) { McpMarketplace.byCategory(selected) }
+    PageScaffold("MCP marketplace", onBack) {
+        Text(
+            "Hosted MCP servers you can add in one tap. Each stays a normal server afterwards: edit its token, allowlist or remove it like any other.",
+            style = MikaType.Caption, color = MikaTheme.colors.ink2,
+        )
+        Spacer(Modifier.height(10.dp))
+        SegmentedControl(categories.map { it.label }, categories.indexOf(selected), { category = categories[it].name })
+        Spacer(Modifier.height(12.dp))
+        if (listed.isEmpty()) {
+            EmptyNote("No hosted connector in this category yet — add your own with its URL.")
+        } else {
+            GroupCard {
+                listed.forEachIndexed { index, connector ->
+                    ListRow(
+                        MikaIcons.Link,
+                        connector.name,
+                        subtitle = "${connector.vendor} · ${connector.signIn.label}",
+                        first = index == 0,
+                        detail = connector.summary,
+                        onClick = { onInstall(connector) },
+                    )
+                }
+            }
+        }
+        GroupLabel("Custom connector")
+        Text(
+            "Anything not listed still works: add it by URL with a token, or sign in with OAuth. " +
+                "Only servers that speak MCP over HTTPS work this way; process-based servers need a desktop or the sandbox.",
+            style = MikaType.Caption, color = MikaTheme.colors.ink2,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+    }
 }
 
 @Composable
