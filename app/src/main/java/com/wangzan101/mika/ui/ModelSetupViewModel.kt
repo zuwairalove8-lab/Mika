@@ -1135,7 +1135,7 @@ class ModelSetupViewModel(
 
     companion object {
         /** 「测试并保存」里试调用最多等多久。 */
-        const val PROBE_TIMEOUT_MS = 20_000L
+        const val PROBE_TIMEOUT_MS = 60_000L
 
         /** 「测试并保存」有列表时至多试几个模型:先试的那个,加没通过时接着试的 2 个。 */
         const val PROBE_CANDIDATES = 3
