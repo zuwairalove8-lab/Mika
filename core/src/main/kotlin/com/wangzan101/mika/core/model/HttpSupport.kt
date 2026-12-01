@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -27,6 +28,13 @@ internal data class RawResponse(val status: Int, val retryAfter: String?, val bo
 
 /** 各适配器共用的 HTTP 执行(enqueue + 协程取消)与 Retry-After 解析。 */
 internal object HttpSupport {
+    /**
+     * 流式回复的第一个字节要等模型把提示词算完:慢速本地推理(自建网关、本机模型)常常要几分钟。
+     * 读超时用显式配置的(见 ClientSetup.readTimeoutSeconds);没配的默认 120 秒会在这之前断开,
+     * 界面上看着像「发了却永远不回」,所以流式请求至少等这么久。配得更大的按配的,0(不限)不动。
+     */
+    private const val STREAM_READ_TIMEOUT_MS = 300_000
+
     suspend fun execute(http: OkHttpClient, req: Request): RawResponse =
         observe(req) { attempt -> executeRaw(http, req, attempt) }.also(::requireProxyAccepted)
 
@@ -97,7 +105,10 @@ internal object HttpSupport {
     private suspend fun streamRaw(http: OkHttpClient, req: Request, attempt: TraceCall.Attempt?, onEvent: (String) -> Boolean): RawResponse {
         countAttempt(req)
         return suspendCancellableCoroutine { cont ->
-            val call = http.newCall(req)
+            // 派生 client 与原来的共用连接池和调度器,只为这次流式请求放宽读超时
+            val client = if (http.readTimeoutMillis in 1 until STREAM_READ_TIMEOUT_MS)
+                http.newBuilder().readTimeout(STREAM_READ_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS).build() else http
+            val call = client.newCall(req)
             cont.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
