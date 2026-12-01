@@ -189,7 +189,7 @@ data class AddForm(
     companion object {
         /** [ProviderPreset.defaultModel] 有值时预填模型名并展开那一栏:这类服务的列表接口不可靠或不用列。 */
         fun of(p: ProviderPreset) = AddForm(
-            p.label, p.kind, p.baseUrl, "",
+            p.label, p.kind, p.baseUrl, p.defaultKey,
             model = p.defaultModel, manual = p.defaultModel.isNotBlank(),
         )
         fun presetFor(label: String): ProviderPreset = ProviderPresets.all.firstOrNull { it.label == label } ?: ProviderPresets.custom
@@ -425,7 +425,7 @@ class ModelSetupViewModel(
         val p = AddForm.presetFor(label)
         if (p.label == _state.value.form.preset) return
         val key = _state.value.form.apiKey
-        edit { AddForm.of(p).copy(apiKey = key) }
+        edit { AddForm.of(p).copy(apiKey = key.ifBlank { p.defaultKey }) }
     }
 
     // 换了接口类型或地址,上次「没列出模型」就不作数了,要重新列
