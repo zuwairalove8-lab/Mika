@@ -340,6 +340,8 @@ class Handler(BaseHTTPRequestHandler):
                         continue
                     self.send_header(key, value)
                 self.send_header("Transfer-Encoding", "chunked")
+                self.send_header("X-Accel-Buffering", "no")
+                self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 while True:
                     chunk = upstream.read(4096)
