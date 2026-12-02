@@ -493,7 +493,7 @@ class ModelSetupViewModelTest {
         assertEquals(ListState.Running, vm.state.value.form.test)
         advanceTimeBy(ModelSetupViewModel.PROBE_TIMEOUT_MS + 1); runCurrent()
         val failed = vm.state.value.form.test as ListState.Failed
-        assertTrue(failed.message, failed.message.contains("20"))
+        assertTrue(failed.message, failed.message.contains((ModelSetupViewModel.PROBE_TIMEOUT_MS / 1000).toString()))
         assertTrue(store.providers.value.isEmpty())
     }
 
